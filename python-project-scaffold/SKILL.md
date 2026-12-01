@@ -26,13 +26,15 @@ this skill.
 
 ## Step 1: Ask
 
-Confirm before you create files:
+Always ask the user these questions and wait for the answers before you create files:
 
 1. Repo name (kebab-case) and package name (snake_case)
 2. One-line description
 3. Runtime dependencies, if known
 4. Extras: docs (mkdocs), Docker, or none
 5. Create a GitHub repo now, or only a local folder?
+
+Ask even when the request already gives some answers. Show those answers as suggested values and get a confirmation. Do not go to Step 2 until the user confirms the names.
 
 Use the template defaults for everything else. Do not ask about them.
 
