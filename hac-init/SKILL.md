@@ -1,6 +1,6 @@
 ---
 name: hac-init
-description: Set up, use, and migrate the .hac/ (Human-Agent Context) directory in any project. Use when the user says "set up hac", "add .hac", "set up working memory", "initialize hac", "create a hac task", "close the hac task", "wrap up hac", or "migrate hac". Also use before opening a PR for a tracked task, when beginning multi-session work in a project without .hac/, and when a project still uses the old layout (status.md, master index in README.md, one file for each finished task). Language-agnostic.
+description: Set up, use, and migrate the .hac/ (Human-Agent Context) directory in any project. Use when the user says "set up hac", "add .hac", "set up working memory", "initialize hac", "create a hac task", "update hac", "close the hac task", "wrap up hac", or "migrate hac". Also use before opening a PR for a tracked task, when beginning multi-session work in a project without .hac/, and when a project still uses the old layout (status.md, master index in README.md, one file for each finished task). Language-agnostic.
 ---
 
 # HAC — Human-Agent Context
@@ -104,6 +104,10 @@ one row to its quick-reference table. Never edit or remove a past decision. To
 change a decision, add a new one that supersedes it.
 
 ### E. Close a task — before the PR opens
+
+**"Update hac" can mean close.** If the user says "update hac" (or similar) and the
+work is done or a PR is next, do this workflow, not only workflow C. If you are not
+sure whether the work is done, ask in one line.
 
 This is the most important workflow. Do it in the last commit of the branch,
 **before** `gh pr create`. If you do not close the task before the PR, the task

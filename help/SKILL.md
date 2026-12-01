@@ -50,7 +50,7 @@ Present this guide to the user exactly as formatted below.
 |---|---|
 | Set up `.hac/` working memory on a project | `"set up hac"` / `"add .hac"` / `"initialize working memory"` |
 | Create a task in HAC for the current work | `"create a hac task for X"` / `"track this in hac"` |
-| Update HAC with progress from this session | `"update hac"` / `"log this session in hac"` |
+| Update HAC with progress from this session (before a PR, this closes the task) | `"update hac"` / `"log this session in hac"` |
 | Record an architectural decision | `"add a decision to hac"` / `"record this decision in hac: [choice and why]"` |
 | Park an idea for later | `"park this idea in hac"` / `"add to parked ideas: X"` |
 | Close a task before the PR (record to `log/`, remove line and task file) | `"close the hac task for X"` / `"wrap up hac"` |

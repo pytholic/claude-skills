@@ -57,10 +57,10 @@ This stops open tasks from staying on `main` after the merge.
 | Move a project from the old HAC layout | "migrate hac" |
 | Start tracking a task | "create a hac task for MOPS-1234" |
 | Continue a task | "read hac and continue MOPS-1234" |
-| Save progress | "update hac" |
+| Save progress during the work | "update hac" |
 | Record a decision | "record this decision in hac" |
 | Park an idea | "park this idea in hac" |
-| Close a task before the PR | "close the hac task" or "wrap up hac" |
+| Close a task before the PR | "update hac" before the PR, "close the hac task", or "wrap up hac" |
 | Find old work | "what did we do in MOPS-1234?" |
 
 ## Find history yourself
