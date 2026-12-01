@@ -46,7 +46,7 @@ Replace `python-dev` with any skill name from the table below.
 | `systematic-debugging` | Four-phase debugging: reproduce → isolate → root cause → fix |
 | `task-handover` | Structured HANDOVER.md for cold-start session resumption |
 | `write-tests` | Focused pytest coverage for critical paths, edge cases, and error handling |
-| `hac-init` | Initialize a Human-Agent Context (HAC) directory with templates and bootstrapping process |
+| `hac-init` | Set up, use, and migrate the Human-Agent Context (`.hac/`): open tasks, monthly history log, close-before-PR CI check |
 | `python-project-scaffold` | Scaffold a new Python project with production-ready tooling and structure |
 | `help` | User-facing cheat sheet of all personal skills — invoke with `/help` |
 | `goal-workflow` | Implement a spec fully, check each requirement off, and end with a requirement-by-requirement report |

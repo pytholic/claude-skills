@@ -53,8 +53,10 @@ Present this guide to the user exactly as formatted below.
 | Update HAC with progress from this session | `"update hac"` / `"log this session in hac"` |
 | Record an architectural decision | `"add a decision to hac"` / `"record this decision in hac: [choice and why]"` |
 | Park an idea for later | `"park this idea in hac"` / `"add to parked ideas: X"` |
-| Mark a task as done | `"mark X as done in hac"` / `"close the hac task for X"` |
+| Close a task before the PR (record to `log/`, remove line and task file) | `"close the hac task for X"` / `"wrap up hac"` |
 | Mark a task as blocked | `"block the hac task for X"` / `"X is blocked on Y, update hac"` |
+| Find what was done in a past task | `"what did we do in X?"` (searches `.hac/log/`) |
+| Move a project from the old HAC layout | `"migrate hac"` |
 
 ### Handover
 

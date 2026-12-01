@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Personal Claude Code skill library — specialized workflows for Python development, debugging, code review, planning, and more. python-dev, python-code-review, and guided-implementation expect the minimality ladder (shared/minimality-ladder.md) in your CLAUDE.md.",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "plugins": [
     {
@@ -65,7 +65,7 @@
     },
     {
       "name": "hac-init",
-      "description": "Bootstrap a .hac/ (Human-Agent Context) directory for multi-session work.",
+      "description": "Set up, use, and migrate a .hac/ (Human-Agent Context) directory, with a close-before-PR CI check.",
       "source": "./",
       "strict": false,
       "skills": ["./hac-init"]

@@ -1,114 +1,101 @@
 # hac-init
 
-Bootstraps the `.hac/` (Human-Agent Context) directory in any project — the shared context layer that lets any human or agent understand a project's current state in under 30 seconds.
+Sets up and maintains the `.hac/` (Human-Agent Context) directory in a project.
+HAC is a shared context layer in the repo. A human or an agent reads it to learn
+the state of the project in about 30 seconds.
 
-## User Guide
+## Install
 
-Once `.hac/` is bootstrapped, you don't need to remember commands — just talk to Claude naturally. It reads and updates `.hac/` as part of normal session flow. Some common patterns:
+```
+/plugin marketplace add pytholic/claude-skills
+/plugin install hac-init@pytholic-skills
+```
 
-### Starting a Session
+To update:
 
-Point Claude at the relevant task file:
+```
+/plugin marketplace update pytholic-skills
+/plugin install hac-init@pytholic-skills
+```
 
-> "Read `.hac/status.md` and `.hac/tasks/subagent-delegation.md`, then continue where we left off."
+## What HAC keeps
 
-Claude orients itself from the file without needing any history repeated to it.
+```
+.hac/
+├── README.md        # What HAC is and the rules
+├── tasks.md         # Open tasks only. One line for each task.
+├── decisions.md     # Why we chose X over Y. Append-only.
+├── tasks/           # Workspace files of open tasks only
+└── log/YYYY-MM.md   # Short records of finished tasks, one file for each month
+```
 
-### During a Session
+- **Open work** is in `tasks.md` and `tasks/`. These stay small, because a task
+  leaves them when it closes.
+- **History** is in `log/`. Each finished task leaves a record of 10–20 lines:
+  goal, outcome, findings, dead ends, decisions, follow-ups.
+- **Reasons** are in `decisions.md`.
 
-Claude updates `.hac/` automatically as work progresses (checklists, session log, discoveries). You can also ask explicitly:
+## The task life cycle
 
-> "Update the task file with what we found today."
+1. **Open** — before the work starts, add a task line to `tasks.md`. For multi-step
+   work, also create a task file in `tasks/`.
+2. **Work** — the agent updates the task file: plan, findings, session log.
+3. **Close** — in the last commit, **before the PR opens**, the agent:
+   - appends a record to `log/YYYY-MM.md` (the month of the close date),
+   - removes the task line from `tasks.md`,
+   - deletes the task file.
+4. **Merge** — the squash merge adds the record to `main` and removes the task file.
 
-### Tracking a New Task
+A CI check (`scripts/check_hac.py`) fails the PR if the task is still open.
+This stops open tasks from staying on `main` after the merge.
 
-For anything multi-step or non-trivial:
+## What to say to Claude
 
-> "Set up a HAC task for the analytics subagent DAP integration."
+| You want to | Say |
+|---|---|
+| Set up HAC in a project | "set up hac" |
+| Move a project from the old HAC layout | "migrate hac" |
+| Start tracking a task | "create a hac task for MOPS-1234" |
+| Continue a task | "read hac and continue MOPS-1234" |
+| Save progress | "update hac" |
+| Record a decision | "record this decision in hac" |
+| Park an idea | "park this idea in hac" |
+| Close a task before the PR | "close the hac task" or "wrap up hac" |
+| Find old work | "what did we do in MOPS-1234?" |
 
-Claude creates `.hac/tasks/analytics-dap.md` from the template and adds it to `status.md`'s overview table.
+## Find history yourself
 
-### Recording a Decision
+```bash
+grep -n -A15 '^## MOPS-1234 ' .hac/log/*.md
+```
 
-Whenever you land on an important architectural or strategic call, mid-session:
+## How Claude learns the protocol
 
-> "Record this in HAC decisions."
+Claude must know the HAC protocol to read and update `.hac/` without a prompt.
+There are two ways:
 
-Claude appends a Context / Choice / Why / Rejected entry to `decisions.md` and adds a row to the quick reference tables.
-
-### Wrapping Up
-
-**[Most common]** — right before opening a PR, or whenever a task is done:
-
-> "Wrap up and update the HAC."
-
-Claude flips the task status to ⚪ Done, moves the row from `status.md` to the `README.md` master index, appends a final session log entry, and flags any blockers.
-
----
-
-## How CLAUDE.md gets the HAC protocol
-
-Claude needs the HAC protocol in `CLAUDE.md` to automatically read and update `.hac/` during sessions. There are two ways this happens:
-
-- **Per-project (automatic):** When you run the `hac-init` skill on a project, Claude checks whether the HAC section is already present and adds it to the project's `CLAUDE.md` if not.
-- **Global (manual, one-time):** To have HAC awareness in every project without relying on a project-level `CLAUDE.md`, copy the block below into your global `~/.claude/CLAUDE.md` once.
-
-Add the following to your global `CLAUDE.md` file:
+- **Per project (automatic):** `hac-init` adds a short HAC section to the project
+  `CLAUDE.md`. That section tells Claude to use this skill.
+- **Global (manual, one time):** copy the block below into `~/.claude/CLAUDE.md`.
+  Then every project with `.hac/` works without a project section.
 
 ````markdown
 ## HAC — Human-Agent Context (.hac/ directory)
 
-Projects may have a `.hac/` directory — a shared context layer between the human and the agent. It solves the "where were we?" problem across sessions. This section defines the **protocol** for reading and maintaining `.hac/` during sessions. For file templates and bootstrapping, use the `hac-init` skill.
+Projects may have a `.hac/` directory: a shared context layer in git. Use the
+`hac-init` skill for all HAC work. It has the formats, templates, and workflows.
+Skip HAC for trivial fixes, format changes, single-file edits, or work that ends
+in one short session.
 
-**Skip all of this for:** trivial bug fixes, formatting changes, single-file edits, or anything completable in one short session. Use judgment — if you wouldn't bother writing a plan on paper, don't bother with `.hac/`.
-
----
-
-### Bootstrapping
-
-If the user asks to "set up hac", "add .hac", "set up working memory", or you begin multi-session work on a project without a `.hac/` directory:
-
-1. Use the `hac-init` skill. It owns the templates and the bootstrapping process.
-2. If prior plan files exist elsewhere (e.g., `.claude/*.md`, `TODO.md`), offer to migrate them into `.hac/tasks/`.
-
-### Session Start (multi-session tasks only)
-
-- Read `.hac/status.md` overview table to understand what's active, blocked, and parked.
-- Open the relevant task file linked from the table and read the session log.
-
-### During Execution
-
-- **New non-trivial work:** *Before starting* multi-session or multi-step work, create `.hac/tasks/<task-name>.md` using the task template from the `hac-init` skill. Add a row to the `status.md` overview table and the `README.md` master index.
-
-  Task files are forward-looking working memory. Never create one for work that is already complete — a finished task with no task file gets a `status.md` → `README.md` row and nothing else. If you reach wrap-up and no task file exists, that is the correct state, not a gap to fill.
-- **Progress:** Update task file checklists as steps complete.
-- **Session log:** Append to the session log at the end of a work block.
-- **Discoveries:** Record in the Notes/Findings section of the task file.
-- **Parked ideas:** When a useful idea surfaces but is out of scope for the current task, add it to the "Parked Ideas" table in `status.md` with a one-line description and the originating context. Don't create a task file for parked ideas.
-
-### Design Decisions
-
-- When making a strategic or architectural choice, append to `.hac/decisions.md`.
-- Use the format: Context, Choice, Why, Rejected (what alternatives were ruled out and why).
-- Add a row to the quick reference table at the top of `decisions.md` and the decisions table in `README.md`.
-- Decisions are append-only. Never edit or remove past entries.
-
-### Status Transitions
-
-| From | To | Trigger |
-|------|----|---------|
-| 🟢 Active | ⚪ Done | Agent or user judges the work complete (e.g. before opening a PR) |
-| 🟢 Active | 🔴 Blocked | External dependency, unresolved question, or pending review blocks progress |
-| 🔴 Blocked | 🟢 Active | Blocker resolved |
-| 🔵 Parked | 🟢 Active | Idea promoted — create a task file, remove from Parked Ideas table |
-| Any | ⚪ Done | Move the row from `status.md` overview to `README.md` master index |
-
-Done is a local judgment, not an external approval. `.hac/` does not mirror PR/review state — the PR is its own review surface. If a task needs human sign-off before it can be considered complete, keep it 🔴 Blocked ("blocked on review of X") rather than reintroducing a review state.
-
-### Wrap-Up
-
-- Update the task row in `status.md` overview table (status → ⚪, add date).
-- Move the completed row to the `README.md` master index. If the work never had a task file, use `—` in the `File` column.
-- **If a task file exists:** set its metadata table status to `⚪ Done (YYYY-MM-DD)` and append a final session log entry.
-- **If no task file exists:** stop here. Do not create one.
+- **Session start:** read `.hac/tasks.md`, then the task file of your task.
+  Search `.hac/log/` only when you need history.
+- **New non-trivial work:** before you start, add a task line to `.hac/tasks.md`.
+  For multi-step work, also create a task file in `.hac/tasks/`.
+  Never open a task for work that is already done.
+- **During work:** update the task file (plan, findings, dead ends, session log).
+- **Decisions:** append to `.hac/decisions.md`. It is append-only.
+- **Before the PR opens:** close the task. Append a record to
+  `.hac/log/YYYY-MM.md`, remove the task line, and delete the task file.
+- **Old layout** (`status.md`, master index in `README.md`): offer to migrate with
+  `hac-init`.
 ````
