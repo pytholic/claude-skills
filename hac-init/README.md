@@ -99,3 +99,9 @@ in one short session.
 - **Old layout** (`status.md`, master index in `README.md`): offer to migrate with
   `hac-init`.
 ````
+
+## Maintainer note
+
+`migrate.md` is only for projects on the old layout (`status.md` and a master index
+in `README.md`). When no project uses the old layout, delete `migrate.md`, workflow G
+in `SKILL.md`, and the "migrate" words in the skill description.
