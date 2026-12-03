@@ -73,11 +73,49 @@ Skills that use it: `python-dev` (Phase 2a), `python-code-review` (Simplicity), 
 ladder in your `CLAUDE.md`. Copy `shared/minimality-ladder.md` into your own `CLAUDE.md`,
 or import it with an `@path` line pointing at this file.
 
+## HTML plans (lives in CLAUDE.md)
+
+Plans are interactive HTML pages instead of Markdown. Each plan has a progress sidebar,
+clickable checkboxes, sections you can fold, and light/dark mode. The template is
+[`shared/plan-template/plan.html`](shared/plan-template/plan.html).
+[`plan.example.html`](shared/plan-template/plan.example.html) is a filled example. Open it
+in a browser to see the result.
+
+How it works:
+
+- Claude copies the template with `cp` and fills one marker. It never retypes the styles
+  or the script, so a plan costs about the same as a Markdown plan.
+- Claude marks a step done by adding `checked` to its checkbox in the file.
+- Your clicks in the browser are saved in that browser. `[reset]` goes back to the file's state.
+- `[auto]` switches the theme (auto, light, dark). `[hide]` hides the sidebar. Both settings
+  apply to all plans in that browser.
+
+Skills that use it: `planning-and-task-decomposition` (writes the plan),
+`guided-implementation` and `goal-workflow` (check steps off).
+
+**Installing these skills without my `~/.claude` setup?** The skills find the template
+through your `CLAUDE.md`. Do these two steps:
+
+1. Copy `shared/plan-template/plan.html` (and, if you like, `plan.example.html`) to a
+   folder on your machine, for example `~/.claude/templates/`.
+2. Add these two bullets to your `~/.claude/CLAUDE.md`. Change the path to your copy.
+
+```markdown
+- Plan files are HTML. Create one with `cp ~/.claude/templates/plan.html <plan-path>.html`, read the copy, then replace its `<!-- PLAN CONTENT -->` marker with the plan in one Edit. Never retype the template's styles or script. The template's top comment lists the markup; `plan.example.html` in the same folder is a filled example. Every actionable step and every verification check is a checkbox task with a unique `data-id`. As steps finish, add `checked` to their checkbox and update the status and the "Updated" date.
+- Plan mode is the exception: it lets you write only the `.md` file it names, and its approval screen shows that file. Write that `.md` as usual. Right after approval, before any code change, create `<same-name>.html` beside it the same way. From then on, track progress in the HTML only.
+```
+
+Plans go in each project's `.claude/plans/`. If your projects do not gitignore `.claude/`,
+add it to `.gitignore`, or the plans get committed.
+
+The page needs a current browser (Safari 17.5+, Chrome 123+, Firefox 120+).
+
 ## Repo layout
 
 ```
 <skill-name>/SKILL.md   one directory per skill
 shared/                 the minimality ladder, imported by ~/.claude/CLAUDE.md
+shared/plan-template/   the HTML plan template and a filled example
 ```
 
 ## Usage

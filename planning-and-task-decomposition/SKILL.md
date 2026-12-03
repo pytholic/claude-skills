@@ -109,9 +109,9 @@ subsystems, gets split before it enters the plan.
 
 ## Output contract
 
-Save to `.claude/plans/YYYY-MM-DD-<task-name>.html` in the project, built from
-`~/.claude/templates/plan.html` (rules in `~/.claude/CLAUDE.md` §6; user preference
-overrides). Then present a short summary in chat — goal, phase names, task count,
+Save to `.claude/plans/YYYY-MM-DD-<task-name>.html` in the project, built from the
+plan template named in `~/.claude/CLAUDE.md` §6, which also holds the rules (user
+preference overrides). Then present a short summary in chat — goal, phase names, task count,
 checkpoints, not the full plan re-pasted. The document follows this outline. Make each
 phase a `<section>`, and make every `- [ ]` item (acceptance criteria, verification,
 checkpoints) a checkbox task:

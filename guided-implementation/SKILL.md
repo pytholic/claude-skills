@@ -150,7 +150,7 @@ every 3 pieces, on session resume, and at the end. Not every turn.
 
 For work spanning sessions, check finished pieces off in the plan's HTML file
 (`.claude/plans/<task>.html`, rules in `~/.claude/CLAUDE.md` §6). With no plan file, create
-one from `~/.claude/templates/plan.html` with the piece list as tasks. This survives
+one from the plan template named there, with the piece list as tasks. This survives
 compaction; conversation context does not.
 
 ## Cross-skill integration
