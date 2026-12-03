@@ -8,7 +8,7 @@ You are running the goal-workflow skill. Your job: implement a spec fully, check
 ## Step 1 — Get the spec
 
 Check `args` (the text after `/goal-workflow`):
-- **File path** (starts with `/`, `./`, `~/`, or ends with `.md`/`.txt`/`.yaml` etc.) → read the file
+- **File path** (starts with `/`, `./`, `~/`, or ends with `.md`/`.html`/`.txt`/`.yaml` etc.) → read the file
 - **Inline text** → use it directly
 - **Nothing** → ask: "Paste your spec or give me a file path."
 
@@ -24,7 +24,7 @@ If the spec is ambiguous on any point, ask before starting — not mid-implement
 
 ## Step 3 — Implement
 
-Work through each requirement in order. Check it off as you go. Keep changes focused; don't add anything not in the spec.
+Work through each requirement in order. Check it off as you go. If the spec is a plan HTML file, add `checked` to each finished task's checkbox there. Keep changes focused; don't add anything not in the spec.
 
 ## Step 4 — Check the spec off
 

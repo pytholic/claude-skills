@@ -148,8 +148,10 @@ next piece. Never negotiate with the escape hatch.
 Keep a running piece list, marked `[x] / [→] / [ ]`, restated **only** at checkpoints:
 every 3 pieces, on session resume, and at the end. Not every turn.
 
-For work spanning sessions, write progress to `.claude/plans/<task>-progress.md`,
-alongside the plan it implements. This survives compaction; conversation context does not.
+For work spanning sessions, check finished pieces off in the plan's HTML file
+(`.claude/plans/<task>.html`, rules in `~/.claude/CLAUDE.md` §6). With no plan file, create
+one from `~/.claude/templates/plan.html` with the piece list as tasks. This survives
+compaction; conversation context does not.
 
 ## Cross-skill integration
 
