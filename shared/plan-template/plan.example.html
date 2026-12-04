@@ -100,7 +100,7 @@
   nav.tree a:hover { color: var(--accent); }
   nav.tree a.complete .n { color: var(--done); }
 
-  /* Theme and reset buttons at the top of the sidebar */
+  /* Theme and sidebar buttons at the top of the sidebar */
   .toolbar { display: flex; gap: 6px; margin-bottom: 22px; }
   .toolbar button {
     font: 0.75rem var(--mono); color: var(--muted); background: var(--panel); cursor: pointer;
@@ -141,16 +141,14 @@
   }
   li.task > label {
     display: flex; gap: var(--gap); align-items: baseline; padding: 5px 8px; margin: 0 -8px;
-    border-radius: 4px; cursor: pointer;
+    border-radius: 4px;
   }
-  li.task > label:hover { background: var(--hover); }
   li.task input {
-    appearance: none; -webkit-appearance: none; flex: none; margin: 0; cursor: pointer;
+    appearance: none; -webkit-appearance: none; flex: none; margin: 0; pointer-events: none;
     font: 0.9rem var(--mono); color: var(--faint); width: var(--box); height: auto; border: 0;
   }
   li.task input::before { content: "[ ]"; }
   li.task input:checked::before { content: "[x]"; color: var(--done); }
-  li.task input:hover::before { color: var(--accent); }
   li.task input:checked + span { color: var(--muted); }
   /* A task with details (p blocks or sub-checks) becomes a block with indented details. */
   ul.tasks > li.task:has(> p, > ul) {
@@ -182,20 +180,50 @@
   }
   .callout::before { content: ">"; color: var(--accent); font-weight: 700; }
   .callout.warn::before { content: "!"; color: var(--warn); }
+
+  /* Open questions: status sets the colour, the label and the order. */
+  ol.questions { list-style: none; padding: 0; margin: 12px 0; display: flex; flex-direction: column; gap: 10px; }
+  .q {
+    --q-color: var(--warn); --q-label: "open"; order: 2;
+    padding: 10px 16px 10px 14px; background: var(--panel);
+    border-left: 3px solid var(--q-color); border-radius: 0 6px 6px 0;
+  }
+  .q[data-status="partial"] { --q-label: "partial"; order: 3; border-left-style: dashed; }
+  .q[data-status="deferred"] { --q-color: var(--faint); --q-label: "later"; order: 4; }
+  .q[data-priority="high"] { --q-color: var(--danger); --q-label: "! high"; order: 1; }
+  .q[data-status="resolved"] { --q-color: var(--done); --q-label: "resolved"; order: 5; background: none; }
+  .q > p { margin: 6px 0; font-size: 0.9rem; color: var(--soft); }
+  .q[data-status="resolved"] > p { color: var(--muted); }
+  .q > p.q-title { display: flex; gap: 10px; align-items: baseline; margin: 0 0 4px; font-size: 1rem; font-weight: 600; color: var(--text); }
+  .q > p.q-title::after {
+    content: "[" var(--q-label) "]"; margin-left: auto; flex: none;
+    font: 0.72rem var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--q-color);
+  }
+  .q-id { flex: none; font: 600 0.8rem var(--mono); color: var(--q-color); }
+  .q > p.q-next { color: var(--text); }
+  .q > p.q-next::before { content: "→ "; color: var(--q-color); font-family: var(--mono); }
+  .q-summary { font: 0.78rem var(--mono); color: var(--muted); margin: 0 0 4px; }
+  .q-summary b { color: var(--warn); font-weight: 600; }
+  .q-summary b.high, nav.tree a.high .n { color: var(--danger); }
   table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 12px 0 16px; }
   th, td { text-align: left; padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
   td:first-child { white-space: nowrap; font-weight: 500; }
   th { color: var(--muted); font-weight: 500; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; }
   footer { color: var(--faint); font-size: 0.75rem; text-align: center; margin-top: 32px; }
+  /* Reading progress: fills as you scroll down. */
+  #read-progress {
+    position: fixed; top: 0; left: 0; z-index: 30; height: 3px; width: 0;
+    background: var(--accent); transition: width 0.1s linear;
+  }
 </style>
 </head>
 <body>
+<div id="read-progress"></div>
 <div class="wrap">
 
 <aside class="progress">
   <div class="toolbar">
     <button id="theme" title="Theme: auto follows the system">[auto]</button>
-    <button id="reset" title="Restore checkboxes to the state written in the file">[reset]</button>
     <button id="sidebar" title="Show or hide the progress sidebar">[hide]</button>
   </div>
   <div class="progress-row">
@@ -263,7 +291,7 @@
   </details>
 </section>
 
-<footer>-- end of plan · clicks saved in this browser · [reset] restores the file state --</footer>
+<footer>-- end of plan --</footer>
 </div>
 
 <script>
@@ -277,18 +305,17 @@
   wrap.classList.add("layout");
   const heading = document.querySelector("header h1");
   if (heading) document.title = heading.textContent;
-  const storageKey = "plan:" + location.pathname;
+  // Checkboxes only show the file's state. A parent is done when all of its sub-tasks are.
   const boxes = [...document.querySelectorAll("li.task input[type=checkbox]")];
-  const fileState = new Map(boxes.map(box => [box.dataset.id, box.checked]));
+  boxes.forEach(box => { box.disabled = true; });
+  [...document.querySelectorAll("li.task")].reverse().forEach(item => {
+    const children = [...item.querySelectorAll(":scope > ul > li.task > label input")];
+    if (children.length && children.every(child => child.checked)) {
+      item.querySelector(":scope > label input").checked = true;
+    }
+  });
   const sections = [...document.querySelectorAll("section[id]")];
 
-  const readSaved = () => {
-    try { return JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { return {}; }
-  };
-  const save = () => {
-    const state = Object.fromEntries(boxes.map(box => [box.dataset.id, box.checked]));
-    try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
-  };
   const countIn = root => {
     const own = [...root.querySelectorAll("li.task input")];
     return { done: own.filter(box => box.checked).length, total: own.length };
@@ -306,6 +333,24 @@
     return { section, link };
   });
 
+  // Open questions: counts by status, shown above the list and in the outline.
+  const summarizeQuestions = section => {
+    const items = [...section.querySelectorAll("ol.questions > li.q")];
+    if (!items.length) return null;
+    const count = status => items.filter(item => (item.dataset.status || "open") === status).length;
+    const high = items.filter(item => item.dataset.priority === "high" && item.dataset.status !== "resolved").length;
+    const parts = [
+      [count("open"), "open", ""], [high, "high", "high"], [count("partial"), "partial", ""],
+      [count("deferred"), "later", ""], [count("resolved"), "resolved", ""],
+    ].filter(([n]) => n > 0);
+    const summary = section.querySelector(".q-summary") || document.createElement("p");
+    summary.className = "q-summary";
+    summary.innerHTML = parts.map(([n, word, cls]) =>
+      word === "resolved" || word === "later" ? `${n} ${word}` : `<b class="${cls}">${n} ${word}</b>`).join(" · ");
+    section.querySelector("ol.questions").before(summary);
+    return { open: count("open"), high, unresolved: items.length - count("resolved") };
+  };
+
   const render = () => {
     const { done, total } = countIn(document);
     const percent = total ? Math.round((done / total) * 100) : 0;
@@ -316,6 +361,13 @@
     document.getElementById("count").textContent = `${done}/${total} ${String(percent).padStart(3, " ")}%`;
 
     treeCounts.forEach(({ section, link }) => {
+      const questions = summarizeQuestions(section);
+      if (questions) {
+        link.querySelector(".n").textContent = questions.unresolved ? `${questions.open} open` : "done";
+        link.classList.toggle("complete", questions.unresolved === 0);
+        link.classList.toggle("high", questions.high > 0);
+        return;
+      }
       const sectionCount = countIn(section);
       const complete = sectionCount.total > 0 && sectionCount.done === sectionCount.total;
       link.querySelector(".n").textContent = sectionCount.total ? `${sectionCount.done}/${sectionCount.total}` : "";
@@ -328,30 +380,15 @@
     });
   };
 
-  const saved = readSaved();
-  boxes.forEach(box => {
-    if (box.dataset.id in saved) box.checked = saved[box.dataset.id];
-    box.addEventListener("change", () => {
-      // Checking a parent checks its sub-steps.
-      box.closest("li.task").querySelectorAll("ul input").forEach(child => { child.checked = box.checked; });
-      // A parent is done when all of its sub-steps are done.
-      let parentItem = box.closest("li.task").parentElement.closest("li.task");
-      while (parentItem) {
-        const parentBox = parentItem.querySelector(":scope > label input");
-        const children = [...parentItem.querySelectorAll(":scope > ul input")];
-        parentBox.checked = children.every(child => child.checked);
-        parentItem = parentItem.parentElement.closest("li.task");
-      }
-      save();
-      render();
-    });
-  });
-
-  document.getElementById("reset").addEventListener("click", () => {
-    try { localStorage.removeItem(storageKey); } catch {}
-    boxes.forEach(box => { box.checked = fileState.get(box.dataset.id); });
-    render();
-  });
+  // Reading progress bar follows the scroll position.
+  const readBar = document.getElementById("read-progress");
+  const updateReadBar = () => {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    readBar.style.width = scrollable > 0 ? `${(window.scrollY / scrollable) * 100}%` : "0";
+  };
+  window.addEventListener("scroll", updateReadBar, { passive: true });
+  window.addEventListener("resize", updateReadBar);
+  updateReadBar();
 
   // Theme button cycles auto -> light -> dark; the choice is shared by all plans.
   const THEME_KEY = "plan:theme";
