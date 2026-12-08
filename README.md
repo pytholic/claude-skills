@@ -45,6 +45,7 @@ Replace `python-dev` with any skill name from the table below.
 | `python-dev` | Planning-first Python development with Python 3.13+, ruff, pyright, pytest, pyproject.toml |
 | `systematic-debugging` | Four-phase debugging: reproduce → isolate → root cause → fix |
 | `task-handover` | Structured HANDOVER.md for cold-start session resumption |
+| `catch-up` | Read-only summary of where a returning task stands — last session, status, next steps — from `.hac/`, the plan, and git |
 | `write-tests` | Focused pytest coverage for critical paths, edge cases, and error handling |
 | `hac-init` | Set up, use, and migrate the Human-Agent Context (`.hac/`): open tasks, monthly history log, close-before-PR CI check |
 | `python-project-scaffold` | Scaffold a new Python project with production-ready tooling and structure |
@@ -75,8 +76,8 @@ or import it with an `@path` line pointing at this file.
 
 ## HTML plans (lives in CLAUDE.md)
 
-Plans are interactive HTML pages instead of Markdown. Each plan has a progress sidebar,
-clickable checkboxes, sections you can fold, and light/dark mode. The template is
+Plans are HTML pages instead of Markdown. Each plan has a progress sidebar, a
+checklist, a reading-progress bar, sections you can fold, and light/dark mode. The template is
 [`shared/plan-template/plan.html`](shared/plan-template/plan.html).
 [`plan.example.html`](shared/plan-template/plan.example.html) is a filled example. Open it
 in a browser to see the result.
@@ -85,8 +86,10 @@ How it works:
 
 - Claude copies the template with `cp` and fills one marker. It never retypes the styles
   or the script, so a plan costs about the same as a Markdown plan.
-- Claude marks a step done by adding `checked` to its checkbox in the file.
-- Your clicks in the browser are saved in that browser. `[reset]` goes back to the file's state.
+- The file is the only record of progress. Claude marks a step done by adding `checked`
+  to its checkbox. To mark progress yourself, ask Claude ("mark Task 2 done in the plan")
+  or add `checked` by hand. Checkboxes do not react to clicks in the browser.
+- A parent task shows as done when all of its sub-tasks are checked.
 - `[auto]` switches the theme (auto, light, dark). `[hide]` hides the sidebar. Both settings
   apply to all plans in that browser.
 

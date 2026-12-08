@@ -15,6 +15,7 @@
       "source": "./",
       "strict": false,
       "skills": [
+        "./catch-up",
         "./codebase-research",
         "./explain-code",
         "./goal-workflow",
@@ -34,6 +35,13 @@
         "./task-scope-and-spec",
         "./write-tests"
       ]
+    },
+    {
+      "name": "catch-up",
+      "description": "Summarize where a returning task stands: last session, status, and next steps.",
+      "source": "./",
+      "strict": false,
+      "skills": ["./catch-up"]
     },
     {
       "name": "codebase-research",
