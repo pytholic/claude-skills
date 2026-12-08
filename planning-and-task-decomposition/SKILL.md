@@ -47,7 +47,9 @@ Judge the input quality first. Exactly one of:
 Never plan on top of guessed requirements. An inference that survives into the plan
 must be labeled as an assumption in the plan's Open Questions.
 
-## Workflow (internal — do not narrate)
+## Workflow
+
+The plan document follows the output contract below; don't restate these steps in it.
 
 ### 1. Investigate (read-only)
 Read the spec and the relevant code. Identify existing patterns and conventions,

@@ -26,7 +26,7 @@ Not every session needs a full handover document. Before starting, decide:
 - **Short / single-task session** (one clear task, clean completion, no loose threads): A brief inline summary in chat is sufficient. No file needed.
 - **Long / multi-subtask session** (multiple subtasks tackled, decisions made, work in progress, context window under pressure): Produce the full `HANDOVER.md` using the phased approach below.
 
-When in doubt, write the full document — it costs minutes now and saves the next session hours.
+Write the full document whenever work, decisions, or open questions will carry into another session.
 
 ---
 

@@ -31,7 +31,7 @@ Before starting, classify the effort required:
 - **Simple lookup** (one symbol, one file, answer obvious from a single search): Run the search, return the annotated result directly.
 - **Structural question** (architecture overview, dependency chain, cross-cutting pattern, module responsibility): Use the full phased approach below.
 
-When in doubt, default to the full approach — it takes minutes and prevents incomplete or misleading answers.
+Use the full approach whenever one search cannot settle the answer, for example when results span several modules or point to aliases.
 
 ---
 

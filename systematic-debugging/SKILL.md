@@ -18,7 +18,7 @@ Not every bug needs the full four-phase framework. Before entering the phases, p
 - **Trivial bug** (typo, wrong variable name, off-by-one that is immediately obvious from the error): Fix it directly, add a brief note explaining the cause, and move on. No hypothesis template needed.
 - **Non-trivial bug** (root cause is not immediately obvious, involves data flow across multiple functions/modules, or has failed one fix attempt already): Enter the full four-phase framework below.
 
-When in doubt, use the full framework. It costs minutes and saves hours.
+Use the full framework whenever the cause is not certain from the error alone.
 
 ## Cross-Skill Integration
 
@@ -37,7 +37,7 @@ This is a methodology skill. The steps below involve writing tests and implement
 
 1. **Read every word of the error message.** Extract: the exception type, the failing line, and any chained/cause exceptions.
 2. **Reproduce the issue.** Create a minimal failing test case. If you cannot reproduce it, you cannot verify a fix — do not proceed until reproduction is achieved.
-3. **Trace data flow backward.** Do NOT stop at the crash site. Work backward through the call chain using these concrete steps:
+3. **Trace data flow backward.** The crash site is where the bad data surfaced, not where it started. Work backward through the call chain using these concrete steps:
    - Read the stack trace bottom-to-top, opening each frame's source.
    - Identify the first frame where the data is already invalid.
    - Add targeted logging/print statements at function boundaries around that frame.
@@ -68,7 +68,7 @@ Read the [template.md](template.md) file in this directory and fill out every fi
 
 **Single failure**: If your fix doesn't resolve the reproduction test, return to Phase 2. Re-examine your evidence, invalidate the current hypothesis, and form a new one.
 
-**Three consecutive failures**: STOP ENTIRELY. Three failed hypotheses in a row indicate one of:
+**Three consecutive failures**: stop fixing. Three failed hypotheses in a row indicate one of:
 - An incorrect mental model of the system
 - An architectural/design flaw beyond a single bug fix
 - Missing context (undocumented side effects, external dependencies, race conditions)

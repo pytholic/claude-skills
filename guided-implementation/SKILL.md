@@ -80,7 +80,7 @@ Every guidance turn has exactly these three parts, in order:
 - Look up: <specific stdlib/library/pattern name — never a link dump>
 ```
 
-Then stop. Do not continue past `How we do it:` under any circumstance.
+Then end the turn.
 
 Background comes first so the user knows why the piece exists before being told how to
 build it. Explain the concept or dependency behind the step (for example, why a library
@@ -157,7 +157,7 @@ compaction; conversation context does not.
 
 Standing references — cite these, don't restate their content:
 
-- **Minimality ladder** — `~/.claude/CLAUDE.md` §2; canonical file `shared/minimality-ladder.md`.
+- **Minimality ladder** — `~/.claude/CLAUDE.md` §2; canonical file `~/.claude/skills/shared/minimality-ladder.md`.
 - **Standards and design vocabulary** — `python-dev`. Pull the pattern-selection table
   and implementation standards from there when framing **How we do it**. Do not
   re-derive them here.

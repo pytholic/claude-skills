@@ -42,7 +42,9 @@ expensive step is investigation (step 2) — skip it when it would tell you noth
 When in doubt, do a shallow investigation first; expand only if what you find changes the
 specs.
 
-## Workflow (internal — do not narrate)
+## Workflow
+
+The answer follows the output contract below; don't restate these steps in it.
 
 ### 1. Resolve inputs
 Identify what context the task references (description, ticket, PR/diff, branch,
