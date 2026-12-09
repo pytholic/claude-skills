@@ -1,6 +1,6 @@
 ---
 name: python-code-review
-description: Reviews Python changes for correctness, security, simplicity, and my coding conventions, and gives a verdict. Use when the user asks for a review of a diff, branch, PR, or files, including quick or casual asks ("quick review", "check this over", "does this look OK"), or as the review step of an implement-test-review request. Targets Python 3.13+ unless the project's pyproject.toml pins a lower requires-python.
+description: Reviews Python changes for correctness, security, simplicity, and my coding conventions, and gives a verdict. Use when the user asks for a review of a diff, branch, PR, or files, including quick or casual asks ("quick review", "check this over", "does this look OK"), or as the review step of an implement-test-review request. Targets Python 3.14+ unless the user or the project (requires-python, .python-version) sets another version.
 context: fork
 agent: general-purpose
 allowed-tools: Read, Grep, Glob, Bash
@@ -13,7 +13,7 @@ Review recent Python changes against the way I write code: get the job done, use
 ## Step 1: Gather context
 
 1. Find the change: `git diff` (unstaged), `git diff --cached` (staged), or `git diff <base>...HEAD` for a branch. If the user named files or a PR, review those instead.
-2. Read the project's `CLAUDE.md` and `pyproject.toml`: ruff and pyright config, test config, and the `requires-python` floor.
+2. Read the project's `CLAUDE.md` and `pyproject.toml`: ruff and pyright config, test config, and the Python version (`requires-python`, `.python-version`).
 3. Read each changed file in full, plus the callers of any changed public interface.
 4. Run the tools on the changed files and use their real output:
    - `ruff check <files>` and `ruff format --check <files>`
@@ -53,7 +53,7 @@ Also flag:
 
 ### Modern Python
 
-- Type hints on public interfaces, in 3.13+ syntax (`str | None`, `list[int]`) or the project's `requires-python` floor
+- Type hints on public interfaces, in 3.14+ syntax (`str | None`, `list[int]`), or the syntax of the version the user or the project sets
 - Context managers for anything with a lifecycle; generators for large data
 - Protocols over ABCs when no shared implementation is needed
 - A function that does more than one thing. Past about 30 lines, decomposition is usually due; report it as a suggestion, not a defect.

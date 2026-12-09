@@ -1,6 +1,6 @@
 ---
 name: python-dev
-description: Planning-first Python development — understand, design, implement, check — with Python 3.13+, ruff, pyright, pytest, and pyproject.toml. Use when implementing a Python feature or module, refactoring, or making a Python design or architecture decision. For setting up a new project, use python-project-scaffold instead.
+description: Planning-first Python development — understand, design, implement, check — with Python 3.14+, ruff, pyright, pytest, and pyproject.toml. Use when implementing a Python feature or module, refactoring, or making a Python design or architecture decision. For setting up a new project, use python-project-scaffold instead.
 ---
 
 # Python Development Workflow
@@ -77,7 +77,7 @@ Dependencies flow inward: infrastructure → services → core. Core never impor
 
 ### Standards
 
-- Type hints on every public interface, in Python 3.13+ syntax (`str | None`, not `Optional[str]`), or the project's `requires-python` floor if lower.
+- Type hints on every public interface, in Python 3.14+ syntax (`str | None`, not `Optional[str]`), unless the user or the project (`requires-python`, `.python-version`) sets another version.
 - Follow the project's ruff and pyright config in `pyproject.toml`.
 - Explicit over implicit, flat over nested; use early returns to reduce nesting.
 - Keep each function to one job. Past about 30 lines, it usually does more than one.

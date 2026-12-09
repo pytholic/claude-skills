@@ -34,7 +34,7 @@ Write a small set of high-value tests. Skip trivial code, framework behavior, an
 
 - Name tests `test_<what>_<condition>_<expected>`.
 - AAA structure (Arrange, Act, Assert), one logical assertion group per test.
-- Python 3.13+ type hints, or the project's `requires-python` floor if lower.
+- Python 3.14+ type hints, unless the user or the project (`requires-python`, `.python-version`) sets another version.
 - Parametrize similar cases with `pytest.param(..., id="...")`, never bare tuples:
 
   ```python

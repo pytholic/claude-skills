@@ -129,7 +129,7 @@
     },
     {
       "name": "python-dev",
-      "description": "Planning-first Python development with Python 3.13+, ruff, pyright, and pytest.",
+      "description": "Planning-first Python development with Python 3.14+, ruff, pyright, and pytest.",
       "source": "./",
       "strict": false,
       "skills": ["./python-dev"]

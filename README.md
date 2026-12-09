@@ -42,7 +42,7 @@ Replace `python-dev` with any skill name from the table below.
 | `explain-code` | Step-by-step walkthroughs with analogies and diagrams, depth matched to the question |
 | `notion-cli` | Notion pages and databases via the `ntn` CLI or the Notion MCP, whichever is cheaper for the job |
 | `playwright-cli` | Browser automation and Playwright test workflows |
-| `python-dev` | Planning-first Python development with Python 3.13+, ruff, pyright, pytest, pyproject.toml |
+| `python-dev` | Planning-first Python development with Python 3.14+, ruff, pyright, pytest, pyproject.toml |
 | `systematic-debugging` | Four-phase debugging: reproduce → isolate → root cause → fix |
 | `task-handover` | Structured HANDOVER.md for cold-start session resumption |
 | `catch-up` | Read-only summary of where a returning task stands — last session, status, next steps — from `.hac/`, the plan, and git |
