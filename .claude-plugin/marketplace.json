@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Personal Claude Code skill library — specialized workflows for Python development, debugging, code review, planning, and more. python-dev, python-code-review, and guided-implementation expect the minimality ladder (shared/minimality-ladder.md) in your CLAUDE.md.",
-    "version": "1.2.0"
+    "version": "1.3.0"
   },
   "plugins": [
     {
@@ -27,6 +27,7 @@
         "./planning-and-task-decomposition",
         "./playwright-cli",
         "./pr-description",
+        "./review-claude-setup",
         "./python-code-review",
         "./python-dev",
         "./python-project-scaffold",
@@ -119,6 +120,13 @@
       "source": "./",
       "strict": false,
       "skills": ["./pr-description"]
+    },
+    {
+      "name": "review-claude-setup",
+      "description": "Turn recent memories and corrections into exact updates to CLAUDE.md, skills, and settings.",
+      "source": "./",
+      "strict": false,
+      "skills": ["./review-claude-setup"]
     },
     {
       "name": "python-code-review",

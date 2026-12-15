@@ -56,6 +56,7 @@ Replace `python-dev` with any skill name from the table below.
 | `task-scope-and-spec` | Scope a loose engineering task into a tight, testable spec list. |
 | `planning-and-task-decomposition` | Decompose a scoped goal into an ordered, verifiable implementation plan with checkpoints |
 | `guided-implementation` | Guide you through writing the code yourself, one piece per turn — human-driven counterpart to `goal-workflow` |
+| `review-claude-setup` | Periodic review: turn recent memories and corrections into exact updates to `CLAUDE.md`, skills, and settings |
 
 ## Minimality ladder (lives in CLAUDE.md)
 

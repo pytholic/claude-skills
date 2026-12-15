@@ -81,3 +81,9 @@ Present this guide to the user exactly as formatted below.
 |---|---|
 | Hand off work to a new session | `"wrap up"` / `"hand off"` / `"let's continue in a new chat"` |
 | Get back up to speed on a task | `"where were we?"` / `"catch me up"` / `"what's next?"` |
+
+### Setup maintenance
+
+| What you want | What to say |
+|---|---|
+| Turn recent memories and corrections into rules in `CLAUDE.md`, skills, or settings | `"review my setup"` / `"monthly review"` / `"promote my memories"` |
