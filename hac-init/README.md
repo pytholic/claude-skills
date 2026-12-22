@@ -98,6 +98,8 @@ in one short session.
   `.hac/log/YYYY-MM.md`, remove the task line, and delete the task file.
 - **Old layout** (`status.md`, master index in `README.md`): offer to migrate with
   `hac-init`.
+- **Writing style:** always use the ASD-STE100 guidelines for `.hac/` text and
+  HAC messages.
 ````
 
 ## Maintainer note

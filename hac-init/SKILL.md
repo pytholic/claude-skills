@@ -34,6 +34,20 @@ Use these terms. Use each term for one concept only.
 
 ---
 
+## Writing style
+
+Always use the ASD-STE100 (Simplified Technical English) guidelines for all output
+of this skill: the text in `.hac/` files and your messages about HAC.
+
+- Use short sentences: about 20 words for a step, 25 words for a description.
+- Use the active voice. Put one idea in each sentence.
+- Use one term for one concept (see "Terms").
+- Keep identifiers, numbers, commands, quoted errors, and the fixed formats below
+  unchanged.
+- Apply this to new text. Do not rewrite past records or decisions.
+
+---
+
 ## Layout
 
 ```
@@ -225,6 +239,7 @@ project. Read it to learn the state of the project in about 30 seconds.
   The CI check fails the PR if the task is still open.
 - `decisions.md` is append-only. Never edit or remove a past entry.
 - Do not use HAC for trivial one-off fixes.
+- Write all new text in `.hac/` with the ASD-STE100 guidelines.
 
 ## Find history
 
@@ -390,6 +405,8 @@ Use the `hac-init` skill for all HAC work. Install it with
   CI (`scripts/ci/check_hac.py`) fails the PR if the task is still open.
 - **Design decisions:** append to `.hac/decisions.md`.
 - **History:** `grep -n -A15 '^## <KEY> ' .hac/log/*.md`.
+- **Writing style:** always use the ASD-STE100 guidelines for `.hac/` text and
+  HAC messages.
 ```
 
 Change the script path if the project keeps it elsewhere.
