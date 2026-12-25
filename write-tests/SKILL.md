@@ -22,12 +22,21 @@ Write a small set of high-value tests. Skip trivial code, framework behavior, an
 4. Edge cases: boundaries, empty or `None`, type coercion
 5. Integration points: external dependencies, I/O
 
+Before you add a test, name the bug it would catch. If there is none, skip it.
+
+Pick the kind of test that can really fail:
+
+- **End-to-end:** when the change is visible to a user or caller, run the real entry point (CLI, endpoint, pipeline) once on a small input. Unit tests can pass while the feature is broken.
+- **Property-based (Hypothesis):** for parsers, serializers, numeric code and data transforms with a clear invariant, such as a round trip, a bound, or an order that must not matter. Use it when the project has Hypothesis; otherwise suggest it, don't add the dependency unasked.
+- **Differential:** for a port, a refactor or an optimization, compare old and new output on the same inputs.
+
 ## What not to test
 
 - Trivial getters, setters, property access
 - Framework or library code
 - Private internals and internal state, except where a private helper carries real logic (name those tests `test__<name>`)
 - Constants and configuration without logic
+- Exact message or prompt wording, and values computed by the code under test
 - Generated code (dataclasses, ORM models without custom logic)
 
 ## Standards

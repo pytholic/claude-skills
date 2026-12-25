@@ -99,13 +99,15 @@ grep -n -A15 '^## MOPS-2570 ' .hac/log/*.md
 Do this **before** the work starts. Never open a task for work that is already done.
 
 1. Add a task line to `tasks.md` (format below).
-2. If the task has several steps or several sessions, create a task file from the
-   template. Link it from the task line.
+2. If the task has several steps or several sessions, create a task file from
+   [templates.md](templates.md). Link it from the task line.
 3. Small tasks get a task line only. That is correct, not a gap.
 
 ### C. During the work
 
-- Update the task file: tick plan steps, add findings and dead ends.
+- Update the task file: tick plan steps, add findings and dead ends. The task file is
+  the only record of progress. If the task also has an HTML plan in `.claude/plans/`,
+  the plan holds the design; do not tick steps there.
 - At the end of a work block, add one entry to the session log of the task file.
 - Change the status in the task line when it changes (🟢 → 🔴 → 🟢).
 - Add `next:` or `blocked:` under the task line when it helps the next reader.
@@ -152,14 +154,14 @@ reason in the Outcome field.
 
 1. Get the project name and a one-line description from `CLAUDE.md`, `README.md`,
    `pyproject.toml`, or `package.json`. Ask the user only if they are missing.
-2. Create the layout above from the templates below. Replace `PROJECT_NAME` and
+2. Create the layout above from [templates.md](templates.md). Replace `PROJECT_NAME` and
    `PROJECT_DESCRIPTION`.
 3. Add the `.gitattributes` line.
 4. Make sure `.hac/` is not in `.gitignore`.
-5. Install the CI check (section "CI check").
-6. Add the HAC section to the project `CLAUDE.md` (section "Project CLAUDE.md").
-   First search the project and global `CLAUDE.md` for an HAC section. Do not add a
-   second copy.
+5. Install the CI check ([ci-check.md](ci-check.md)).
+6. Add the HAC section to the project `CLAUDE.md` (last section of
+   [templates.md](templates.md)). First search the project and global `CLAUDE.md` for an
+   HAC section. Do not add a second copy.
 7. Tell the user what you created.
 
 ### G. Migrate a project from the old layout
@@ -208,208 +210,6 @@ read `migrate.md` in this skill directory and follow it.
 - Keep each record to about 10–20 lines. Keep facts, results, numbers, and file or
   symbol names. Do not copy checklists or session logs.
 - Put a blank line between records.
-
----
-
-## Templates
-
-### .hac/README.md
-
-````markdown
-# .hac — Human-Agent Context
-
-This directory is the shared context layer for humans and AI agents on this
-project. Read it to learn the state of the project in about 30 seconds.
-
-## Files
-
-| File | Contents | When it changes |
-|---|---|---|
-| `tasks.md` | Open tasks. One line for each task. | When a task opens, changes status, or closes |
-| `tasks/<key>-<slug>.md` | Workspace of one open task: plan, findings, session log | During the task. Deleted when the task closes |
-| `log/YYYY-MM.md` | Records of the tasks that closed in that month | When a task closes |
-| `decisions.md` | Why we chose X over Y | When a design decision is made |
-
-## Rules
-
-- `.hac/` is tracked in git. It is project knowledge.
-- Open a task before the work starts. Never open a task for finished work.
-- **Close the task before the PR opens.** Closing means: append a record to
-  `log/YYYY-MM.md`, remove the task line, and delete the task file.
-  The CI check fails the PR if the task is still open.
-- `decisions.md` is append-only. Never edit or remove a past entry.
-- Do not use HAC for trivial one-off fixes.
-- Write all new text in `.hac/` with the ASD-STE100 guidelines.
-
-## Find history
-
-```bash
-grep -n -A15 '^## MOPS-2570 ' .hac/log/*.md
-```
-````
-
-### .hac/tasks.md
-
-```markdown
-# Tasks — PROJECT_NAME
-
-> PROJECT_DESCRIPTION
-
-Open tasks only. A task leaves this file when it closes; its record goes to `log/`.
-
-<!-- One line for each task. Format: status · key · title · @owner · priority · since date · [file](tasks/…)
-     Order: P0 → P1 → P2. In each priority: 🟢, then 🔴, then 🔵. Do not use a table. -->
-
-## Open
-
-_No open tasks._
-
----
-
-**Status:** 🟢 Active — work in progress · 🔴 Blocked — waiting for something outside the task ·
-🔵 Parked — an idea for later, not scheduled.
-A finished task is not a status. It is closed and leaves this file.
-
-**Priority:** P0 — must be done now, blocks other work · P1 — do next · P2 — do when time allows.
-```
-
-### .hac/decisions.md
-
-```markdown
-# Decisions — PROJECT_NAME
-
-## Quick Reference
-
-<!-- Newest first. One row for each decision. -->
-
-| Date | Decision | Choice | Impact |
-|------|----------|--------|--------|
-| _No decisions yet_ | | | |
-
----
-
-<!-- Append new decisions below this line, newest first.
-
-## YYYY-MM-DD: Decision title
-- **Context:** What situation or constraint caused this decision?
-- **Choice:** What did we decide?
-- **Why:** Why this option?
-- **Rejected:** Which alternatives did we reject, and why?
--->
-```
-
-### .hac/tasks/<key>-<slug>.md
-
-Create a task file only when the task needs one (workflow B).
-
-```markdown
-# MOPS-XXXX — Task title
-
-**Owner:** @name · **Created:** YYYY-MM-DD · **Ticket:** [MOPS-XXXX](link)
-
-## Goal
-
-What must be true when this task is done, and why.
-
-## Plan
-
-- [ ] Step 1
-- [ ] Step 2
-
-## Findings
-
-Facts found during the work. Numbers, file names, results.
-
-## Dead ends
-
-Things we tried that did not work, and why.
-
-## Open questions
-
-Unknowns that must be answered.
-
-## Session log
-
-- **YYYY-MM-DD:** What happened. What is next.
-```
-
-The sections match the record fields. This makes the close step easy.
-
----
-
-## CI check
-
-`scripts/check_hac.py` in this skill checks that a PR closes its task. It uses only
-the Python standard library.
-
-For a PR, the script gets the key from the branch name (for example `MOPS-2570` in
-`MOPS-2570` or `feat/MOPS-2570-empty-images`). Then:
-
-- **Pass** if the task line has `[multi-PR]`. The task can stay open.
-- **Fail** if the key still has a task line in `tasks.md`.
-- **Fail** if a task file for the key still exists in `tasks/`.
-- **Fail** if the task was open on the base branch and no record with the key
-  exists in `log/`.
-- **Pass** in all other cases, for example a branch with no key, or a small fix that
-  HAC never tracked.
-
-To install it in a project:
-
-1. Copy `scripts/check_hac.py` to the project (for example `scripts/ci/check_hac.py`).
-2. Add a CI job that runs it on pull requests. GitHub Actions example:
-
-   ```yaml
-   hac-check:
-     if: github.event_name == 'pull_request'
-     runs-on: ubuntu-latest
-     steps:
-       - uses: actions/checkout@v4
-         with:
-           fetch-depth: 0
-       - uses: actions/setup-python@v5
-         with:
-           python-version: "3.12"
-       - run: >
-           python scripts/ci/check_hac.py
-           --branch "${{ github.head_ref }}"
-           --base "origin/${{ github.base_ref }}"
-   ```
-
-3. If the project has a CI job that already lints `.hac/`, add the step there.
-   If CI runs only on some paths, make sure the HAC check runs on every PR.
-
-Run it locally before `gh pr create`:
-
-```bash
-python scripts/ci/check_hac.py --base origin/main
-```
-
----
-
-## Project CLAUDE.md
-
-Add this section to the project `CLAUDE.md` (workflows F and G):
-
-```markdown
-## HAC — Human-Agent Context
-
-This repo uses `.hac/` as shared working memory. It is tracked in git.
-Use the `hac-init` skill for all HAC work. Install it with
-`/plugin install hac-init@pytholic-skills`.
-
-- **Session start:** read `.hac/tasks.md`, then the task file of your task.
-- **New non-trivial work:** before you start, add a task line to `.hac/tasks.md`.
-  For multi-step work, also create a task file in `.hac/tasks/`.
-- **Before you open a PR:** close the task. Append a record to
-  `.hac/log/YYYY-MM.md`, remove the task line, and delete the task file.
-  CI (`scripts/ci/check_hac.py`) fails the PR if the task is still open.
-- **Design decisions:** append to `.hac/decisions.md`.
-- **History:** `grep -n -A15 '^## <KEY> ' .hac/log/*.md`.
-- **Writing style:** always use the ASD-STE100 guidelines for `.hac/` text and
-  HAC messages.
-```
-
-Change the script path if the project keeps it elsewhere.
 
 ---
 

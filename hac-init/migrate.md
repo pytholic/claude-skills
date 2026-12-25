@@ -1,7 +1,7 @@
 # HAC migration — old layout to new layout
 
 Read this file only when a project still uses the old HAC layout.
-The formats and templates are in `SKILL.md`. Use them for every file you write.
+The formats are in `SKILL.md` and the templates are in `templates.md`. Use them for every file you write.
 
 The old layout has `status.md`, a master index in `README.md`, and a task file for
 every task, finished or not. Do the migration on a new branch, in one PR.

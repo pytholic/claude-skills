@@ -5,7 +5,7 @@ description: Reviews recent auto memories and the user's corrections in past ses
 
 # Review Claude setup
 
-Auto memory is local to one machine and goes stale. This review turns what is worth keeping into rules in files that are backed up. Everything else stays in auto memory or is dropped.
+Auto memory is local to one machine and goes stale. This review turns what is worth keeping into rules in files that are backed up. Everything else stays in auto memory or is dropped. It covers what the user taught; for dated or conflicting instructions, suggest `/doctor prompt-audit`.
 
 The review is read-only until the user picks items. Do not edit, delete, commit, or push before that.
 
@@ -25,7 +25,7 @@ Read only what changed in the window.
 
 1. **Memories.** Read each file:
    ```bash
-   find ~/.claude/projects/*/memory ~/.claude/agent-memory -name '*.md' ! -name MEMORY.md -newermt <date>
+   find ~/.claude/projects/*/memory -name '*.md' ! -name MEMORY.md -newermt <date>
    ```
 2. **Corrections in transcripts.** Extract the user's own messages to the session scratchpad. Never write them into a repo.
    ```bash
@@ -43,16 +43,17 @@ Read only what changed in the window.
    grep -inE "\b(don't|do not|stop|never|always|instead|i said|i told you|why did you|not what i|wrong|again|from now on|prefer)\b" <scratchpad>/user-messages.txt
    ```
    Skip pasted text, task briefs, and one-off answers. Keep corrections of how you work.
-3. **Current setup.** Read `~/.claude/CLAUDE.md`, the frontmatter of each `~/.claude/skills/*/SKILL.md`, and the hooks and permissions in `~/.claude/settings.json`. You need these to find duplicates and the right section.
+3. **Current setup.** Read `~/.claude/CLAUDE.md`, `~/.claude/rules/*.md`, the frontmatter of each `~/.claude/skills/*/SKILL.md`, and the hooks and permissions in `~/.claude/settings.json`. You need these to find duplicates and the right section.
 
 ## 3. Decide each candidate
 
-Group the same lesson from different sources into one candidate, and count the evidence. Walk the minimality ladder (`~/.claude/CLAUDE.md` §2) first: a lesson that appeared once, is already covered, or is about one finished task needs no rule.
+Group the same lesson from different sources into one candidate, and count the evidence. Walk the minimality ladder first: a lesson that appeared once, is already covered, or is about one finished task needs no rule.
 
 | The lesson is… | Target |
 |---|---|
 | Already covered | No change. Name the line that covers it. |
-| General, for any project | Global `~/.claude/CLAUDE.md`, in the section it fits |
+| General, for any project | Global `~/.claude/CLAUDE.md`, in the section it fits. Keep that file short: it loads in every session |
+| About Python code only | `~/.claude/rules/python.md` |
 | About one workflow | That skill's `SKILL.md` |
 | Something that must be enforced, not remembered | A hook or permission in `~/.claude/settings.json` |
 | About one repo, and fine for its team to read | That repo's `CLAUDE.md` or `.hac/decisions.md` |
@@ -73,9 +74,9 @@ Rules for every proposal:
 
 | # | Change (exact text) | Target | Evidence |
 |---|---|---|---|
-| 1 | <text> | `CLAUDE.md` §8 | 3 corrections, 1 memory |
+| 1 | <text> | `CLAUDE.md`, Verification | 3 corrections, 1 memory |
 
-**No change:** <lesson> (covered by <file> §<n>) · …
+**No change:** <lesson> (covered by <file>, <section>) · …
 **Questions:** <conflicts, if any>
 ```
 
@@ -85,7 +86,8 @@ Then ask which numbers to apply, and end the turn.
 
 - One Edit for each item, with the exact text the user approved.
 - A change to `settings.json` needs its own yes, even if the item was picked.
-- If you add, rename, or remove a skill, also update `skills/README.md`, `skills/help/SKILL.md`, and `skills/.claude-plugin/marketplace.json`.
+- If you add, rename, or remove a skill, also update `skills/README.md` and `skills/.claude-plugin/marketplace.json`.
+- If you change `CLAUDE.md`, a file in `rules/`, or the minimality ladder, run `~/.claude/scripts/sync_editor_rules.py`.
 - Do not edit or delete memory files. List the memories that the new rules now cover, and let the user decide whether to delete them.
 - Show `git diff` for `~/.claude` and for `~/.claude/skills`.
 

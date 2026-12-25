@@ -19,10 +19,10 @@ The plan shows where the task fits. HAC shows where work stopped. Git shows what
 
 ## 2. Gather the facts
 
-Start with the session-start reads in `~/.claude/CLAUDE.md` §9. The file formats are in the `hac-init` skill. Read in this order, and stop when you have enough:
+The HAC file formats are in the `hac-init` skill. Read in this order, and stop when you have enough:
 
 1. **Task line** in `.hac/tasks.md`: its status, its `next:` or `blocked:` line, and its "since" date.
-2. **Task file**, from the link in the task line. Read it in full. Its newest Session log entry is the last session. Its Plan checkboxes show the task's own steps. A small task has a task line only.
+2. **Task file**, from the link in the task line. Read it in full. Its newest Session log entry is the last session. Its Plan checkboxes are the record of progress. A small task has a task line only.
 3. **`.claude/HANDOVER.md`**, if it exists and is newer than the task file. The `task-handover` skill writes it.
 4. **Plan** in `.claude/plans/`: the one the task file names, else the newest `.html` file. Do not read the whole page. Use grep on the body only, because the template's top comment holds an example checkbox:
    ```bash
@@ -32,7 +32,7 @@ Start with the session-start reads in `~/.claude/CLAUDE.md` §9. The file format
    grep -cE 'type="checkbox"[^>]*checked' <<<"$body"               # done tasks
    grep -E 'type="checkbox"' <<<"$body" | grep -v checked | head -3   # next open tasks
    ```
-   The file is the only record of plan progress. Browser clicks do not change it.
+   These counts are the record of progress only when there is no task file. With a task file, use the plan for the design and the overall phase. Browser clicks do not change the file.
 5. **Decisions**: rows in the `.hac/decisions.md` quick-reference table dated on or after the task's "since" date.
 6. **Log**: do not read `.hac/log/` in full. Search it for the key only: `grep -n -A15 '^## <KEY> ' .hac/log/*.md`. A match means the task was closed.
 7. **Git**:
@@ -49,8 +49,8 @@ If there is no `.hac/` and no plan, use `.claude/HANDOVER.md`, the project `CLAU
 
 ## 3. Reconcile
 
-- A step that git or the task file shows as done, but the plan does not mark: report it done, and say the plan is stale.
-- A step that the plan or task file marks done, with no trace in git: say so.
+- A step that git shows as done, but the progress record does not mark: report it done, and say the record is stale.
+- A step that the progress record marks done, with no trace in git: say so.
 - A task line that is still open, but has a log record or a merged PR: say it was not closed.
 - Do not fill gaps with guesses. Say what is unknown.
 
@@ -60,7 +60,7 @@ Keep it to about 15 lines. Write outcomes, not activity ("auth middleware merged
 
 ```
 **Task:** <key · title> — <phase or step in the plan>
-**Plan:** <plan status> · <done>/<all> tasks done        (only if a plan exists)
+**Progress:** <done>/<all> steps done (from the task file, else the plan)
 **Last session (<date>):**
 - <2–4 outcomes>
 **Status:** 🟢 active | 🔴 blocked: <why> — <what is done, what is half-done>
@@ -77,5 +77,5 @@ End with "Start on step 1?" and wait.
 
 Act only on what the user asks:
 
-- **Sync the plan:** add `checked` to the done tasks, and update the status and the Updated date (`~/.claude/CLAUDE.md` §6).
+- **Sync the record:** mark the done steps where `~/.claude/skills/shared/plan-template/rules.md` says progress is tracked.
 - **Close the task:** follow `hac-init` workflow E. Close the task before the PR opens.

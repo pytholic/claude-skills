@@ -51,8 +51,8 @@ gh repo create <owner>/<repo-name> --template pytholic/template-python-project -
 Local folder only:
 
 ```bash
-git clone --depth 1 https://github.com/pytholic/template-python-project <repo-name>
-rm -rf <repo-name>/.git && git -C <repo-name> init
+git clone --depth 1 https://github.com/pytholic/template-python-project <repo-name> \
+  && rm -rf <repo-name>/.git && git -C <repo-name> init
 ```
 
 ---

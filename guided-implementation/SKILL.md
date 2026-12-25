@@ -1,16 +1,6 @@
 ---
 name: guided-implementation
-description: >
-  Guide the user through writing code themselves, one piece at a time, instead of
-  implementing it for them. Use when the user wants to build something with the agent
-  as a mentor rather than an author. Trigger phrases include: "guide me", "walk me
-  through building this", "don't write it for me", "teach me as we go", "step by step",
-  "I want to write this myself", "pair with me on this". This skill defines HOW work
-  gets executed when the user holds the keyboard — it is the human-driven counterpart
-  to goal-workflow (agent implements the spec itself). It assumes WHAT to build is
-  already decided: for loose intent use interview-me, for requirements use
-  task-scope-and-spec, for ordering use planning-and-task-decomposition. Distinct from
-  explain-code, which explains code that already exists.
+description: Guides the user through writing code themselves, one piece at a time, with the agent as mentor instead of author. Use when the user says "guide me", "walk me through building this", "don't write it for me", "teach me as we go", "I want to write this myself", or "pair with me on this". Assumes what to build is already decided. For code that already exists, use explain-code.
 ---
 
 # guided-implementation
@@ -58,13 +48,14 @@ Exactly one of:
 - **Goal-only** — the user knows what they want but there's no ordering. → Produce a
   minimal piece list first (see below), confirm it, then start the loop. Do not invoke
   full planning for a 3-piece task.
-- **Unclear** — intent or requirements are missing. → Hand off to `interview-me`, then
-  `task-scope-and-spec`, and return here. Never guide implementation of a goal the user
-  hasn't pinned down.
+- **Unclear** — intent or requirements are missing. → Interview the user one question at a
+  time, then use `task-scope-and-spec`, and return here. Never guide implementation of a
+  goal the user hasn't pinned down.
 
 **Minimal piece list** (goal-only path): 3–8 pieces, ordered by dependency, each one
 sitting in a single file or a single unit of behaviour. One line each. Present, confirm,
-proceed. This is not a plan document — do not save it unless asked.
+proceed. This is not a plan document. Do not save it unless the user asks or the work
+continues in another session.
 
 ## The turn contract
 
@@ -87,7 +78,7 @@ build it. Explain the concept or dependency behind the step (for example, why a 
 is needed at all), not only what to write. Keep it to a few lines; if it needs more, the
 piece is too large. Both parts stay short: the user still writes the code.
 
-Walk the minimality ladder (`~/.claude/CLAUDE.md` §2) before framing **How we do it**.
+Walk the minimality ladder (`~/.claude/skills/shared/minimality-ladder.md`) before framing **How we do it**.
 If the piece stops at rungs 1–6, that *is* the turn: say which rung, and drop the piece
 from the list. "You don't need this" is a valid and valuable turn. Only pieces that reach
 rung 7 get a design choice.
@@ -148,21 +139,15 @@ next piece. Never negotiate with the escape hatch.
 Keep a running piece list, marked `[x] / [→] / [ ]`, restated **only** at checkpoints:
 every 3 pieces, on session resume, and at the end. Not every turn.
 
-For work spanning sessions, check finished pieces off in the plan's HTML file
-(`.claude/plans/<task>.html`, rules in `~/.claude/CLAUDE.md` §6). With no plan file, create
-one from the plan template named there, with the piece list as tasks. This survives
-compaction; conversation context does not.
+For work spanning sessions, record progress where
+`~/.claude/skills/shared/plan-template/rules.md` says: the `.hac/` task file, or the HTML plan
+in `.claude/plans/` when there is no task file. With neither, create the HTML plan with the
+piece list as tasks. This survives compaction; conversation context does not.
 
-## Cross-skill integration
+## Other skills
 
-Standing references — cite these, don't restate their content:
-
-- **Minimality ladder** — `~/.claude/CLAUDE.md` §2; canonical file `~/.claude/skills/shared/minimality-ladder.md`.
-- **Standards and design vocabulary** — `python-dev`. Pull the pattern-selection table
-  and implementation standards from there when framing **How we do it**. Do not
-  re-derive them here.
-- **Explaining unfamiliar existing code** hit during the work — `explain-code`.
-- **Locating code** in the surrounding codebase — `codebase-research`.
+- **Standards and design vocabulary** — `python-dev` and `~/.claude/rules/python.md`.
+- **Unfamiliar existing code** hit during the work — `explain-code`.
 - **A piece the user wrote doesn't work** — `systematic-debugging`, driven by the user
   under the same constraints (the agent does not fix it).
 - **Tests for a completed piece** — `write-tests`, subject to the same rule: guide, or
@@ -170,31 +155,10 @@ Standing references — cite these, don't restate their content:
 - **End of the work, not per piece** — `python-code-review`.
 - **Session ending mid-list** — `task-handover`.
 
-Upstream: `interview-me` → `task-scope-and-spec` → `planning-and-task-decomposition` →
-**here** (owner: me/pair) or `goal-workflow` (owner: agent).
-
-## Anti-patterns (do not)
-
-- Writing the implementation and framing it as a "hint".
-- Emitting a full function or class under any framing, including "for reference",
-  "roughly", or "something like".
-- Batching pieces to save turns.
-- Posing a true Option A / Option B and answering it in the same turn.
-- Manufacturing a decision where only one reasonable option exists.
-- Praising code that doesn't work, or hedging a real defect into a "consideration".
-- Restating the whole piece list every turn.
-- Refusing the escape hatch, or granting it permanently.
-- Narrating the workflow ("Now I'll run the review turn…").
-- Holding the user on one piece past three hint rounds.
-
-## Red flags
+## Signs that a turn went wrong
 
 - The turn is longer than what the user is about to write.
-- Two consecutive turns with no code produced by the user → the pieces are too large,
-  or the user is stuck and hasn't said so. Ask.
-- The user pastes back code that is recognisably the snippet from the last turn → the
-  snippet was too complete.
+- Two turns in a row with no code from the user. The pieces are too large, or the user is
+  stuck and hasn't said so. Ask.
+- The user pastes back the snippet from the last turn. The snippet was too complete.
 - **Background and purpose** only restates what to write, without saying why the piece exists.
-- The contract under **How we do it** is missing, vague, or expands to more than one unit
-  of behaviour.
-- A review turn ends without a clear next piece or a clear "same piece again".

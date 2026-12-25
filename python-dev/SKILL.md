@@ -1,105 +1,46 @@
 ---
 name: python-dev
-description: Planning-first Python development — understand, design, implement, check — with Python 3.14+, ruff, pyright, pytest, and pyproject.toml. Use when implementing a Python feature or module, refactoring, or making a Python design or architecture decision. For setting up a new project, use python-project-scaffold instead.
+description: Planning-first Python development with my design and implementation preferences. Use when implementing a Python feature or module, refactoring, or making a Python design or architecture decision. For setting up a new project, use python-project-scaffold instead.
 ---
 
-# Python Development Workflow
+# Python development
 
-Plan before you code. Understand the requirement and pick the design before writing the implementation, at a depth that matches the size of the change.
+Match the planning depth to the size of the change:
 
-## Triage
+- **Small change** (bug fix, single function, config tweak): implement directly.
+- **Medium feature** (new module, endpoint, or service): state the goal, inputs and outputs, constraints, edge cases and acceptance criteria in a few lines. Pick the design, then implement.
+- **Large feature or new subsystem:** work top-down with me: high-level design first, then components, then code.
 
-Classify the work first:
+Before the first line of Python, read `~/.claude/rules/python.md` if it is not in your context. It holds the docstring, naming, helper-order and type-check conventions.
 
-- **Small change** (bug fix, single function, config tweak): go straight to Phase 3.
-- **Medium feature** (new module, endpoint, or service): do Phases 1 and 2 briefly, then implement.
-- **Large feature or new subsystem** (multi-module, cross-cutting, architectural impact): do every phase, top-down: high-level design first, then components, then code.
+## Design preferences
 
-## Phase 1: Understand
+Walk the minimality ladder first (`~/.claude/skills/shared/minimality-ladder.md`). Rungs 1–6 mean there is no architecture decision to make. At rung 7:
 
-Answer these before designing:
-
-1. **Goal**: what problem are we solving, in one sentence?
-2. **Inputs and outputs**: what data flows in and out?
-3. **Constraints**: performance, compatibility, external dependencies, existing patterns in the codebase.
-4. **Edge cases**: empty inputs, concurrent access, failure modes, missing data.
-5. **Done**: what acceptance criteria show it works?
-
-Make routine calls yourself and state the assumption. Ask only when two readings of the requirement lead to materially different designs.
-
-## Phase 2: Design
-
-### 2a. Architecture decision
-
-The minimality ladder comes first (`~/.claude/CLAUDE.md` §2; canonical file `~/.claude/skills/shared/minimality-ladder.md`). Rungs 1–6 mean there is no architecture decision to make: don't build it, reuse it, or use what exists. The rest of this phase applies only once the ladder reaches rung 7.
-
-Then pick the level of abstraction:
-
-- **Simple function**: no state, no side effects, pure transformation
-- **Class**: manages internal state or a lifecycle
-- **Protocol + Strategy**: several interchangeable behaviors
-- **Interface + adapter**: an external boundary (database, API, file system)
-- **Facade or service class**: coordinates several components
-
-### 2b. Pattern selection
-
-Use a pattern only for a problem that exists now, not one that might appear later.
-
-| Problem | Pattern | When |
-|---------|---------|------|
-| Object creation varies by context | Factory Method | 3+ creation paths, or complex creation logic |
-| Algorithm varies by context | Strategy (via Protocol) | 2+ interchangeable behaviors |
-| External system boundary | Adapter | Wrapping third-party APIs or infrastructure |
-| Complex subsystem access | Facade | Simplifying a multi-step internal workflow |
-| Swappable implementations, testing | Dependency Injection | The dependency has a real alternative or needs a test double |
-
-Prefer composition over inheritance, unless you are deliberately extending a protocol or entity hierarchy.
-
-### 2c. Module layout
-
-A single module is the right answer until the package earns more structure. When it does:
-
-```
-package/
-├── __init__.py          # Public API — re-exports only
-├── core/
-│   ├── protocols.py     # Protocols and abstract contracts
-│   ├── entities.py      # Domain objects (dataclasses / Pydantic)
-│   └── exceptions.py    # Domain-specific exceptions
-├── services/            # Business logic and orchestration
-├── infrastructure/      # External adapters (DB, API clients, file I/O)
-└── config.py            # Configuration loading
-```
-
-Dependencies flow inward: infrastructure → services → core. Core never imports from infrastructure.
-
-## Phase 3: Implement
-
-### Standards
-
-- Type hints on every public interface, in Python 3.14+ syntax (`str | None`, not `Optional[str]`), unless the user or the project (`requires-python`, `.python-version`) sets another version.
-- Follow the project's ruff and pyright config in `pyproject.toml`.
-- Explicit over implicit, flat over nested; use early returns to reduce nesting.
-- Keep each function to one job. Past about 30 lines, it usually does more than one.
-- Context managers for anything with a lifecycle (files, connections, cursors); generators for large data.
-- Application code logs through the project logger or `rich.console`. `print()` is fine in scripts, smoke tests, and examples.
-- Google-style docstrings on public APIs, stating purpose only.
+- Start with a plain function. Use a class only for state or a lifecycle.
+- Use a pattern only for a problem that exists now: a Protocol-based strategy for 2+ interchangeable behaviors, an adapter at an external boundary, a factory for 3+ creation paths, injection where a real alternative or a test double exists.
 - Protocols over ABCs when no shared implementation is needed.
-- Put helper functions after the function that calls them.
+- A single module is right until the package earns more structure. When it does:
 
-### Error handling
+  ```
+  package/
+  ├── __init__.py          # Public API: re-exports only
+  ├── core/                # protocols.py, entities.py, exceptions.py
+  ├── services/            # Business logic and orchestration
+  ├── infrastructure/      # External adapters (DB, API clients, file I/O)
+  └── config.py
+  ```
 
-- Define domain-specific exceptions in the package's exceptions module.
-- Catch specific exceptions. Don't catch `Exception` to silence an error.
+  Dependencies flow inward: infrastructure → services → core. Core never imports from infrastructure.
+
+## Implementation preferences
+
+- Type hints on every public interface, in Python 3.14+ syntax unless the project sets another version.
+- Flat over nested: use early returns. Past about 30 lines, a function usually does more than one job.
+- Domain-specific exceptions live in the package's exceptions module. Never catch `Exception` to silence an error.
 - Validate at system boundaries: user input, external API responses, file reads.
+- Declare dependencies in `pyproject.toml` with version bounds (`>=2.0.0,<3.0.0`), with runtime, dev and docs groups separate.
 
-### Environment and dependencies
+## Finish
 
-- Use the project's `.venv` and whatever tooling `pyproject.toml` already configures. For new projects, `uv` is the default.
-- Declare dependencies in `pyproject.toml` with version bounds (`>=2.0.0,<3.0.0`), and keep runtime, dev, and docs groups separate.
-
-## Phase 4: Check
-
-The tooling is the acceptance check: `ruff check` and `pyright` pass on the changed files, and new behavior has passing tests. For tests, use the `write-tests` skill. For a deliberate quality review, use `python-code-review` as its own step.
-
-When you report back, state the design choice and its main tradeoff in a few lines.
+`ruff check` and `pyright` pass on the changed files, and new behavior has passing tests (`write-tests`). Then run the changed behavior once for real, with the project's `verify` skill if it has one. Report the design choice and its main tradeoff in a few lines.

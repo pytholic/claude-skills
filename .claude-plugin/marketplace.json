@@ -5,8 +5,8 @@
     "email": "rajahaseeb147@gmail.com"
   },
   "metadata": {
-    "description": "Personal Claude Code skill library — specialized workflows for Python development, debugging, code review, planning, and more. python-dev, python-code-review, and guided-implementation expect the minimality ladder (shared/minimality-ladder.md) in your CLAUDE.md.",
-    "version": "1.3.0"
+    "description": "Personal Claude Code skill library — specialized workflows for Python development, debugging, code review, planning, and more. python-dev, python-code-review, and guided-implementation read shared/minimality-ladder.md and ~/.claude/rules/python.md.",
+    "version": "2.0.0"
   },
   "plugins": [
     {
@@ -16,13 +16,10 @@
       "strict": false,
       "skills": [
         "./catch-up",
-        "./codebase-research",
+        "./confluence-editing",
         "./explain-code",
-        "./goal-workflow",
         "./guided-implementation",
         "./hac-init",
-        "./help",
-        "./interview-me",
         "./notion-cli",
         "./planning-and-task-decomposition",
         "./playwright-cli",
@@ -45,11 +42,11 @@
       "skills": ["./catch-up"]
     },
     {
-      "name": "codebase-research",
-      "description": "Navigate and map codebases with ranked, annotated answers instead of raw search output.",
+      "name": "confluence-editing",
+      "description": "Edit a Confluence page without damaging macros, panels, or inline comments.",
       "source": "./",
       "strict": false,
-      "skills": ["./codebase-research"]
+      "skills": ["./confluence-editing"]
     },
     {
       "name": "explain-code",
@@ -57,13 +54,6 @@
       "source": "./",
       "strict": false,
       "skills": ["./explain-code"]
-    },
-    {
-      "name": "goal-workflow",
-      "description": "Implement a spec fully, check each requirement off, and end with a requirement-by-requirement report.",
-      "source": "./",
-      "strict": false,
-      "skills": ["./goal-workflow"]
     },
     {
       "name": "guided-implementation",
@@ -78,20 +68,6 @@
       "source": "./",
       "strict": false,
       "skills": ["./hac-init"]
-    },
-    {
-      "name": "help",
-      "description": "Cheat sheet of the personal skills in this library.",
-      "source": "./",
-      "strict": false,
-      "skills": ["./help"]
-    },
-    {
-      "name": "interview-me",
-      "description": "One-question-at-a-time intent extraction for underspecified asks.",
-      "source": "./",
-      "strict": false,
-      "skills": ["./interview-me"]
     },
     {
       "name": "notion-cli",
@@ -151,7 +127,7 @@
     },
     {
       "name": "systematic-debugging",
-      "description": "Four-phase debugging method that finds the root cause before any fix.",
+      "description": "Root-cause-first debugging: reproduce, trace, state the hypothesis, fix once.",
       "source": "./",
       "strict": false,
       "skills": ["./systematic-debugging"]

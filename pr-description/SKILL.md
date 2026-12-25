@@ -11,23 +11,27 @@ Generate a minimal, clear PR description using the repo's own PR template.
 
 ## Step 1: Find the Actual Branch Base
 
-Do **not** assume the repo's default branch. Find the remote branch the current branch was most likely created from — the one with the fewest unique commits between it and HEAD.
+Do **not** assume the repo's default branch: the branch may be stacked on another one.
+
+1. If the branch already has a PR, use its base: `gh pr view --json baseRefName -q .baseRefName`.
+2. Otherwise, pick the remote branch with the fewest commits between it and HEAD. Skip branches that already contain HEAD: they are copies or children of this branch, not its base. On a tie, the default branch wins.
 
 ```bash
-CURRENT=$(git rev-parse --abbrev-ref HEAD)
+CURRENT=$(git branch --show-current)
+DEFAULT=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/main)
 
-BASE_REF=$(git for-each-ref --format='%(refname:short)' refs/remotes/origin/ \
-  | grep -v 'HEAD$' \
-  | grep -v "origin/${CURRENT}$" \
-  | xargs -I{} sh -c 'printf "%d {}\n" $(git rev-list --count HEAD ^{})' \
-  | sort -n \
-  | head -1 \
-  | awk '{print $2}')
+BASE_REF=$(git for-each-ref --no-contains HEAD --format='%(refname:short)' refs/remotes/origin/ \
+  | grep -vxF -e origin -e origin/HEAD -e "origin/${CURRENT}" \
+  | while read -r ref; do
+      [ "$ref" = "$DEFAULT" ] && tie=0 || tie=1
+      echo "$(git rev-list --count "$ref..HEAD") $tie $ref"
+    done \
+  | sort -n -k1,1 -k2,2 | head -1 | cut -d' ' -f3)
 ```
 
-`BASE_REF` is now the closest remote ancestor branch (e.g. `origin/develop`, `origin/main`, `origin/feature/parent`). Use it in all subsequent commands.
+Use `BASE_REF` in all subsequent commands, and name it in the output so the user can correct it.
 
-Guard: if `git log $BASE_REF..HEAD --oneline | wc -l` is zero, output "Branch is identical to $BASE_REF — nothing to describe." and stop.
+Guard: if `git merge-base --is-ancestor HEAD "$DEFAULT"` succeeds, or `BASE_REF` is empty, output "Every commit on this branch is already in $DEFAULT — nothing to describe." and stop.
 
 ## Step 2: Gather the Diff
 
@@ -75,17 +79,18 @@ Fill in the template. Rules:
 
 Output the PR title as a plain line, then the full body in a single markdown code block:
 
-```
+````
+**Base:** <BASE_REF>
 **Title:** <title here>
 
 **Body:**
 ```
 <full template body, structure intact, HTML comments removed>
 ```
-```
+````
 
 After the block, offer one line:
 
-> To open the PR directly: `gh pr create --title "<title>" --body "$(cat <<'EOF' ... EOF)"`
+> To open the PR directly: `gh pr create --base <base branch> --title "<title>" --body "$(cat <<'EOF' ... EOF)"`
 
 No preamble, no explanation beyond that.

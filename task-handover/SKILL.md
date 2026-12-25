@@ -61,7 +61,6 @@ Read [template.md](template.md) and fill out every section using verified state 
 
 **Formatting rules:**
 - Do not skip sections — use "N/A" with a brief reason if a section genuinely doesn't apply.
-- **Strip all HTML comments** (`<!-- ... -->`) from the final output. The template uses them as authoring instructions — they must not appear in the written file.
 - Write in plain, direct language. The reader has no session context.
 
 **File placement — single source of truth:**

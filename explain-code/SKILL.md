@@ -1,13 +1,13 @@
 ---
 name: explain-code
-description: Explains how and why code works, with an analogy, a diagram, and a walkthrough matched to the scope of the question. Use when the user asks "how does this work?", "what does this do?", "explain this code", or "walk me through this". For where something lives in a codebase, use codebase-research instead.
+description: Explains how and why code works, with an analogy, a diagram, and a walkthrough matched to the scope of the question. Use when the user asks "how does this work?", "what does this do?", "explain this code", or "walk me through this".
 ---
 
 # Explain Code
 
 Teach, don't dump. The goal is that the reader can modify the code confidently afterward. Match the depth to the reader's level and to the scope of the question.
 
-Read the code before explaining it; never explain from names or comments alone. For a module, subsystem, or unfamiliar codebase, locate the relevant files and public API first (the `codebase-research` skill helps here).
+Read the code before explaining it; never explain from names or comments alone. For a module, subsystem, or unfamiliar codebase, locate the relevant files and public API first.
 
 ## Scope
 
